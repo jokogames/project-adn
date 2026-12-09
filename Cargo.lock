@@ -90,7 +90,7 @@ dependencies = [
 
 [[package]]
 name = "adn"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "adn-sim",
  "bevy",
@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "adn-android"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "adn",
  "bevy",
@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "adn-headless"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "adn-sim",
  "tokio",
@@ -116,7 +116,7 @@ dependencies = [
 
 [[package]]
 name = "adn-sim"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "glam",
 ]

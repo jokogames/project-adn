@@ -5,8 +5,9 @@ name: CI
 # - Build Linux, Build macOS: the lab for those systems, packed as .tar.gz.
 # - Build Android: the APK (docs/android.md).
 # - Build web: the landing page and the lab in the browser (deploy/build-web.sh).
-# - Deploy: publishes the GitHub release of the tag with the four downloads, then puts the site
-#   online at https://<DEPLOY_HOST>/adn/ (the lab at /adn/play/).
+# - Deploy: publishes the GitHub release of the tag with the downloads, then puts the site online
+#   at https://<DEPLOY_HOST>/adn/ (the lab at /adn/play/). It goes without macOS when no macOS
+#   runner came.
 #
 # Secrets: DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_USER (optional, root by default);
 # ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (optional, a debug key otherwise).
@@ -107,6 +108,7 @@ jobs:
   build-macos:
     name: Build macOS
     runs-on: macos-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -236,6 +238,13 @@ jobs:
   deploy:
     name: Deploy
     needs: [build-windows, build-linux, build-macos, build-android, build-web]
+    # macOS runners are scarce and sometimes never come: without one the release still goes out.
+    if: >-
+      always() &&
+      needs.build-windows.result == 'success' &&
+      needs.build-linux.result == 'success' &&
+      needs.build-android.result == 'success' &&
+      needs.build-web.result == 'success'
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -262,7 +271,12 @@ jobs:
         # A re-run finds the release already made: the files are replaced instead.
         run: |
           files=(artifacts/windows/adn-windows.exe artifacts/linux/adn-linux.tar.gz
-                 artifacts/macos/adn-macos.tar.gz artifacts/android/adn-android.apk)
+                 artifacts/android/adn-android.apk)
+          if [ -f artifacts/macos/adn-macos.tar.gz ]; then
+            files+=(artifacts/macos/adn-macos.tar.gz)
+          else
+            echo "::warning::no macOS build this time: the release goes out without it"
+          fi
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
