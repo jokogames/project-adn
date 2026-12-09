@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["sim", "app", "headless", "android"]
+default-members = ["sim", "app", "headless"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Unlicense"
+publish = false
+
+[workspace.dependencies]
+adn-sim = { path = "sim" }
+adn = { path = "app" }
+# The version Bevy 0.19 uses, so the simulation's `Vec2` is Bevy's own.
+glam = { version = "0.32.1", default-features = false, features = ["std"] }
+tokio = "1.54.1"
+
+# Bevy is unbearably slow unoptimized; the lab's own code stays quick to rebuild.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# The web build: downloaded before anything shows, so built for size.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+# wasm-bindgen needs a section stripping removes; wasm-opt strips afterwards.
+strip = false
+
+# The Android library: stripped, the APK is downloaded on a phone.
+[profile.android]
+inherits = "release"
+strip = true
+lto = "thin"

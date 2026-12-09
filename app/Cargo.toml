@@ -1,0 +1,65 @@
+[package]
+name = "adn"
+description = "The lab: life forms with a DNA of their own drift, merge and mutate under random rays."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "adn"
+path = "src/lib.rs"
+
+[[bin]]
+name = "adn"
+path = "src/main.rs"
+
+[dependencies]
+adn-sim.workspace = true
+# Only what the lab uses: meshes built in code, gizmos, bloom, and a bevy_ui panel.
+bevy = { version = "0.19.1", default-features = false, features = [
+    "std",
+    "async_executor",
+    "multi_threaded",
+    "bevy_asset",
+    "bevy_log",
+    "bevy_window",
+    "bevy_winit",
+    "keyboard",
+    "mouse",
+    "touch",
+    "bevy_color",
+    "bevy_camera",
+    "bevy_image",
+    "bevy_mesh",
+    "bevy_shader",
+    "bevy_material",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_post_process",
+    "bevy_sprite",
+    "bevy_sprite_render",
+    "bevy_gizmos",
+    "bevy_gizmos_render",
+    "bevy_text",
+    "bevy_ui",
+    "bevy_ui_render",
+    "bevy_ui_widgets",
+    "bevy_input_focus",
+    "bevy_picking",
+    "ui_picking",
+    "webgl2",
+] }
+
+[target.'cfg(all(not(target_arch = "wasm32"), target_os = "linux"))'.dependencies]
+bevy = { version = "0.19.1", default-features = false, features = ["x11", "wayland"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+bevy = { version = "0.19.1", default-features = false, features = ["android-game-activity"] }
+
+# Bevy's `web` feature makes its clock and tasks use browser APIs.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { version = "0.19.1", default-features = false, features = ["web"] }
+wasm-bindgen = "=0.2.130"
+# The seed of a new lab: the clock and the browser's random numbers.
+js-sys = "0.3"

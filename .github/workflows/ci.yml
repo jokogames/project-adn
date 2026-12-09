@@ -1,0 +1,308 @@
+name: CI
+
+# Runs only on a version tag (v*):
+# - Build Windows: checks the code (format, Clippy, tests) and builds adn-windows.exe.
+# - Build Linux, Build macOS: the lab for those systems, packed as .tar.gz.
+# - Build Android: the APK (docs/android.md).
+# - Build web: the landing page and the lab in the browser (deploy/build-web.sh).
+# - Deploy: publishes the GitHub release of the tag with the four downloads, then puts the site
+#   online at https://<DEPLOY_HOST>/adn/ (the lab at /adn/play/).
+#
+# Secrets: DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_USER (optional, root by default);
+# ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (optional, a debug key otherwise).
+
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  CARGO_TERM_COLOR: always
+  NAME: adn
+
+jobs:
+  build-windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check the tag matches Cargo.toml
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml."
+            exit 1
+          fi
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: build-windows-${{ hashFiles('Cargo.lock') }}
+          restore-keys: build-windows-
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Release build
+        shell: bash
+        run: |
+          cargo build --locked --release -p adn --bin adn
+          mkdir -p dist
+          cp target/release/adn.exe dist/adn-windows.exe
+
+      - name: Upload the executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/adn-windows.exe
+          if-no-files-found: error
+
+  build-linux:
+    name: Build Linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install the system libraries
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: build-linux-${{ hashFiles('Cargo.lock') }}
+          restore-keys: build-linux-
+
+      - name: Release build
+        run: |
+          cargo build --locked --release -p adn --bin adn
+          mkdir -p dist
+          tar -czf dist/adn-linux.tar.gz -C target/release adn
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/adn-linux.tar.gz
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: build-macos-${{ hashFiles('Cargo.lock') }}
+          restore-keys: build-macos-
+
+      - name: Release build
+        run: |
+          cargo build --locked --release -p adn --bin adn
+          mkdir -p dist
+          tar -czf dist/adn-macos.tar.gz -C target/release adn
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/adn-macos.tar.gz
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Add the Android target and cargo-ndk
+        run: |
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --locked
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: build-android-${{ hashFiles('Cargo.lock') }}
+          restore-keys: build-android-
+
+      # Without the repository's keystore the APK is signed with this run's debug key, and will
+      # not install over the previous one (docs/android.md#signing).
+      - name: Unpack the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::no ANDROID_KEYSTORE_BASE64 secret: signed with a debug key"
+          fi
+
+      - name: Build the APK
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+        run: ./android/build.sh
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: target/android/adn-android.apk
+          if-no-files-found: error
+
+  build-web:
+    name: Build web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Add the wasm target
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: build-web-${{ hashFiles('Cargo.lock') }}
+          restore-keys: build-web-
+
+      - name: Clippy (web)
+        run: cargo clippy --locked --target wasm32-unknown-unknown -p adn -- -D warnings
+
+      - name: Install wasm-bindgen and wasm-opt
+        run: ./deploy/tools.sh
+
+      - name: Build the site
+        run: ./deploy/build-web.sh
+
+      - name: Upload the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: target/deploy/site
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy
+    needs: [build-windows, build-linux, build-macos, build-android, build-web]
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      USER_NAME: ${{ secrets.DEPLOY_USER || 'root' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download the builds
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      # Before the site, so its download links (releases/latest) already serve this version.
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            artifacts/windows/adn-windows.exe \
+            artifacts/linux/adn-linux.tar.gz \
+            artifacts/macos/adn-macos.tar.gz \
+            artifacts/android/adn-android.apk \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --latest
+
+      - name: Set up the SSH key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::error::the DEPLOY_HOST and DEPLOY_SSH_KEY secrets are needed (Settings, Secrets and variables, Actions)"
+            exit 1
+          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          test -s ~/.ssh/known_hosts || { echo "::error::$HOST did not answer on port 22"; exit 1; }
+
+      - name: Upload, set up if needed, install
+        run: |
+          mkdir -p stage
+          cp -r artifacts/site stage/site
+          cp deploy/setup.sh deploy/install.sh stage/
+          archive="/tmp/$NAME-deploy.tar.gz"
+          tar -czf "$archive" -C stage .
+          scp -i ~/.ssh/deploy -o BatchMode=yes "$archive" "$USER_NAME@$HOST:$archive"
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$USER_NAME@$HOST" "set -e; rm -rf /tmp/$NAME-deploy; mkdir -p /tmp/$NAME-deploy; tar -xzf $archive -C /tmp/$NAME-deploy; cd /tmp/$NAME-deploy; sh setup.sh; sh install.sh; rm -rf /tmp/$NAME-deploy $archive"
+
+      - name: Check the site is up
+        run: |
+          url="https://$HOST/$NAME/"
+          page=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+          play=$(curl -s -o /dev/null -w '%{http_code}' "${url}play/")
+          type=$(curl -fsSI "${url}play/${NAME}_bg.wasm" | tr -d '\r' | awk -F': ' 'tolower($1) == "content-type" { print $2 }')
+          echo "page $page, lab $play, module $type"
+          [ "$page" = 200 ] || { echo "::error::$url answered $page"; exit 1; }
+          [ "$play" = 200 ] || { echo "::error::${url}play/ answered $play"; exit 1; }
+          curl -s "$url" | grep -q "${GITHUB_REF_NAME#v}" || { echo "::error::the landing page does not show ${GITHUB_REF_NAME#v}"; exit 1; }
+          case "$type" in
+            application/wasm*) ;;
+            *) echo "::warning::the module is served as '${type:-nothing}'; browsers refuse that" ;;
+          esac
+          echo "adn is live at $url" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ADN · le labo</title>
+  <link rel="icon" href="icon-192.png">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #020406; }
+    /* The lab handles every touch itself: no browser scroll, zoom or long-press menu. */
+    canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+    #loading {
+      position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      background: #020406; color: #8de6d9; font: 700 28px/1.2 system-ui, sans-serif;
+      letter-spacing: 8px; text-align: center; transition: opacity 0.4s;
+    }
+    #loading span { font: 400 14px/1.4 system-ui, sans-serif; letter-spacing: 0; color: #8fadb8; max-width: 320px; }
+    #loading.gone { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="lab"></canvas>
+  <div id="loading">ADN<span>Préparation du labo...</span></div>
+  <script type="module">
+    import init from "./adn.js";
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    const loading = document.getElementById("loading");
+    // Bevy sizes the canvas once it draws: that is when the lab is up.
+    const canvas = document.getElementById("lab");
+    const watch = () => {
+      if (canvas.width > 300) {
+        setTimeout(() => { loading.classList.add("gone"); setTimeout(() => loading.remove(), 500); }, 400);
+      } else requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+    init().catch((error) => {
+      // winit leaves its event loop by throwing; that is not a failure.
+      if (!String(error).includes("Using exceptions for control flow")) {
+        loading.querySelector("span").textContent = "Erreur : " + error;
+        throw error;
+      }
+    });
+  </script>
+</body>
+</html>

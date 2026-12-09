@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADN · le labo</title>
+<link rel="icon" href="play/icon-192.png">
+<meta name="description" content="Un labo où des formes de vie à l'ADN inventé dérivent, fusionnent et mutent sous des rayons. On ne les dirige pas : on règle le labo et la vitesse du temps.">
+<style>
+  :root {
+    --bg: #04090c;
+    --panel: #0b151a;
+    --line: #1c3138;
+    --text: #e4f1f3;
+    --muted: #8fadb5;
+    --accent: #6fe0cf;
+    --violet: #a58cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(60rem 30rem at 15% -10%, rgba(111, 224, 207, .14), transparent 70%),
+      radial-gradient(50rem 30rem at 110% 10%, rgba(165, 140, 255, .12), transparent 70%),
+      var(--bg);
+    display: flex;
+    justify-content: center;
+    padding: 4rem 1.25rem;
+  }
+  main { width: 100%; max-width: 44rem; }
+  .brand { display: flex; align-items: center; gap: .9rem; }
+  .logo {
+    width: 3rem; height: 3rem; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 40% 40%, #8ff0e2, #2a8f86 60%, #123c3a);
+    box-shadow: 0 0 2rem rgba(111, 224, 207, .45);
+  }
+  .logo::after {
+    content: ""; position: absolute; left: 1.05rem; top: 1rem; width: .9rem; height: .9rem;
+    border-radius: 50%; background: #e9fffb; box-shadow: 0 0 .8rem #c8fff6;
+  }
+  h1 { margin: 0; font-size: 2.2rem; letter-spacing: .12em; }
+  .tagline { color: var(--muted); margin: 1rem 0 2.25rem; font-size: 1.1rem; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .play { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .6rem;
+    padding: .85rem 1.4rem; border-radius: .7rem;
+    background: linear-gradient(135deg, var(--accent), #2fb3a2);
+    color: #03110f; font-weight: 700; text-decoration: none;
+    box-shadow: 0 .4rem 1.5rem rgba(111, 224, 207, .3);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 .6rem 2rem rgba(111, 224, 207, .45); }
+  .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .7rem; }
+  .dl {
+    display: flex; flex-direction: column; gap: .15rem;
+    padding: .8rem 1rem; border-radius: .7rem; border: 1px solid var(--line);
+    color: var(--text); text-decoration: none; transition: border-color .15s ease;
+  }
+  .dl:hover { border-color: var(--accent); }
+  .dl small { color: var(--muted); }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .meta strong { color: var(--text); font-weight: 600; }
+  h2 { font-size: 1.05rem; margin: 0 0 .75rem; }
+  ul { margin: 0; padding-left: 1.25rem; }
+  li { margin: .35rem 0; }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: .9em;
+    background: #10232a; border: 1px solid var(--line); border-radius: .35rem; padding: .1rem .4rem;
+  }
+  a { color: var(--accent); }
+  footer {
+    color: var(--muted); font-size: .85rem; margin-top: 2.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: .9rem;
+  }
+  .joko { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; color: var(--text); text-decoration: none; }
+  .joko-name { font-size: 1.6rem; font-weight: 800; letter-spacing: .08em; }
+  .joko-sub { font-size: .75rem; letter-spacing: .3em; color: var(--muted); margin-top: .2rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <h1>ADN</h1>
+  </div>
+  <p class="tagline">Un labo, entre l'outil et le jeu, où des formes de vie à l'ADN inventé dérivent, se touchent, fusionnent et mutent sous des rayons. On ne les dirige jamais : on règle le labo et la vitesse du temps.</p>
+
+  <section class="card play">
+    <a class="btn" href="play/">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+      Ouvrir le labo dans le navigateur
+    </a>
+    <div class="meta">Version <strong>__VERSION__</strong> · publiée le __DATE__</div>
+  </section>
+
+  <section class="card">
+    <h2>Télécharger</h2>
+    <div class="downloads">
+      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-windows.exe">Windows<small>10 ou 11, 64 bits</small></a>
+      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-linux.tar.gz">Linux<small>x86_64</small></a>
+      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-macos.tar.gz">macOS<small>Apple Silicon</small></a>
+      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-android.apk">Android<small>APK, 8.0 ou plus</small></a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Dans le labo</h2>
+    <ul>
+      <li>Cent formes de vie dans un carré d'eau. Chacune a un ADN de 64 bases (A, C, G, T), lu en 16 gènes : taille, lobes, membrane, teinte, dérive, longévité…</li>
+      <li>Deux formes qui se touchent font naître une nouvelle : leurs ADN sont copiés, avec quelques erreurs, puis croisés et mêlés.</li>
+      <li>Des rayons traversent le labo au hasard : ils usent les membranes, parfois jusqu'à la rupture, et changent parfois une base.</li>
+      <li>Le panneau Réglages change le labo à tout moment ; la vitesse va de ×¼ à ×64. Un clic sur une forme affiche son ADN.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <a class="joko" href="https://jokogames.com/" aria-label="Joko Games">
+      <span class="joko-name">JOKO</span>
+      <span class="joko-sub">games</span>
+    </a>
+    <a href="https://github.com/jokogames/project-adn">Code source sur GitHub</a>
+  </footer>
+</main>
+</body>
+</html>

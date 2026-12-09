@@ -1,0 +1,15 @@
+[package]
+name = "adn-headless"
+description = "Runs labs without a window, several at once and as fast as the machine goes, and prints how they evolve."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "adn-headless"
+path = "src/main.rs"
+
+[dependencies]
+adn-sim.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "signal", "time"] }

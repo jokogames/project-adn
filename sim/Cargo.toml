@@ -1,0 +1,10 @@
+[package]
+name = "adn-sim"
+description = "The lab's simulation: DNA, life forms, fusion and rays, without any rendering."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+glam.workspace = true
