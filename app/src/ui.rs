@@ -221,7 +221,7 @@ fn spawn_settings(commands: &mut Commands, fonts: &Fonts) {
                 position_type: PositionType::Absolute,
                 top: px(64),
                 left: px(10),
-                width: px(300),
+                width: px(330),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(4),
                 ..default()

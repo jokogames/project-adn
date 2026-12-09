@@ -259,13 +259,16 @@ jobs:
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+        # A re-run finds the release already made: the files are replaced instead.
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            artifacts/windows/adn-windows.exe \
-            artifacts/linux/adn-linux.tar.gz \
-            artifacts/macos/adn-macos.tar.gz \
-            artifacts/android/adn-android.apk \
-            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --latest
+          files=(artifacts/windows/adn-windows.exe artifacts/linux/adn-linux.tar.gz
+                 artifacts/macos/adn-macos.tar.gz artifacts/android/adn-android.apk)
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --latest
+          fi
 
       - name: Set up the SSH key
         env:
