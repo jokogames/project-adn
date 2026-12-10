@@ -2,6 +2,7 @@
 //! shows the strand of the life form picked. All text is French, like the people using it.
 
 use crate::lab::{Blocks, Lab, SPEEDS};
+use crate::lang::{self, t};
 use adn_sim::{BASES_PER_GENE, Base, Fate, Gene, Knob, LifeForm};
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, Button};
@@ -165,11 +166,11 @@ fn spawn(mut commands: Commands, fonts: Res<Fonts>) {
         .observe(|_: On<Activate>, mut lab: ResMut<Lab>| lab.faster())
         .id();
     let renew = commands
-        .spawn(button(fonts, "Nouveau labo"))
+        .spawn(button(fonts, t("New lab", "Nouveau labo")))
         .observe(|_: On<Activate>, mut lab: ResMut<Lab>| lab.renew())
         .id();
     let settings = commands
-        .spawn(button(fonts, "Réglages"))
+        .spawn(button(fonts, t("Settings", "Réglages")))
         .observe(|_: On<Activate>, mut show: ResMut<ShowSettings>| show.0 = !show.0)
         .id();
     commands
@@ -201,7 +202,10 @@ fn spawn(mut commands: Commands, fonts: Res<Fonts>) {
             live_text(fonts, Live::Stats, 14.0, TEXT),
             (
                 Text::new(
-                    "Espace : pause · + / − : vitesse · N : nouveau labo · clic : inspecter une forme"
+                    t(
+                        "Space: pause · + / −: speed · N: new lab · click: inspect a form",
+                        "Espace : pause · + / − : vitesse · N : nouveau labo · clic : inspecter une forme",
+                    )
                 ),
                 fonts.text(12.0),
                 TextColor(MUTED),
@@ -228,16 +232,16 @@ fn spawn_settings(commands: &mut Commands, fonts: &Fonts) {
             }),
         ))
         .with_child((
-            Text::new("Réglages du labo"),
+            Text::new(t("Lab settings", "Réglages du labo")),
             fonts.text(17.0),
             TextColor(ACCENT),
         ))
         .id();
     for knob in Knob::ALL {
         let label = if knob.on_next_lab() {
-            format!("{} *", knob.label())
+            format!("{} *", t(knob.label_en(), knob.label()))
         } else {
-            knob.label().to_string()
+            t(knob.label_en(), knob.label()).to_string()
         };
         let down = commands
             .spawn(button(fonts, "−"))
@@ -284,7 +288,7 @@ fn spawn_settings(commands: &mut Commands, fonts: &Fonts) {
         commands.entity(panel).add_child(row);
     }
     commands.entity(panel).with_child((
-        Text::new("* au prochain labo"),
+        Text::new(t("* from the next lab", "* au prochain labo")),
         fonts.text(12.0),
         TextColor(MUTED),
     ));
@@ -332,7 +336,11 @@ fn spawn_inspector(commands: &mut Commands, fonts: &Fonts) {
                     width: px(92),
                     ..default()
                 },
-                children![(Text::new(gene.label()), fonts.text(13.0), TextColor(MUTED))],
+                children![(
+                    Text::new(t(gene.label_en(), gene.label())),
+                    fonts.text(13.0),
+                    TextColor(MUTED)
+                )],
             ))
             .id();
         for k in 0..BASES_PER_GENE {
@@ -424,7 +432,16 @@ fn fold_on_narrow_screens(
 }
 
 fn decimal(value: f32, digits: usize) -> String {
-    format!("{value:.digits$}").replace('.', ",")
+    comma(format!("{value:.digits$}"))
+}
+
+/// The decimal separator of the language: a comma in French, a point in English.
+fn comma(text: String) -> String {
+    if lang::french() {
+        text.replace('.', ",")
+    } else {
+        text
+    }
 }
 
 fn duration(seconds: f64) -> String {
@@ -439,44 +456,70 @@ fn duration(seconds: f64) -> String {
 fn stats(lab: &Lab) -> String {
     let census = lab.world.census();
     let totals = lab.world.totals();
-    format!(
-        "{} · {} formes · génération moyenne {} (max {}) · {} naissances · {} ruptures · {} mutations · diversité {}",
-        duration(lab.world.time()),
+    let time = duration(lab.world.time());
+    let mean = decimal(census.mean_generation, 1);
+    let diversity = decimal(census.diversity, 2);
+    let (population, max, births, ruptures, mutations) = (
         census.population,
-        decimal(census.mean_generation, 1),
         census.max_generation,
         totals.births,
         totals.ruptures,
         totals.mutations,
-        decimal(census.diversity, 2),
-    )
+    );
+    if lang::french() {
+        format!(
+            "{time} · {population} formes · génération moyenne {mean} (max {max}) · {births} naissances · {ruptures} ruptures · {mutations} mutations · diversité {diversity}"
+        )
+    } else {
+        format!(
+            "{time} · {population} forms · mean generation {mean} (max {max}) · {births} births · {ruptures} ruptures · {mutations} mutations · diversity {diversity}"
+        )
+    }
 }
 
 fn info(life: &LifeForm) -> String {
-    let origin = match life.parents {
-        Some((a, b)) => format!("née de n° {a} et n° {b}"),
-        None => "du labo d'origine".to_string(),
+    let french = lang::french();
+    let origin = match (life.parents, french) {
+        (Some((a, b)), true) => format!("née de n° {a} et n° {b}"),
+        (Some((a, b)), false) => format!("born of no. {a} and no. {b}"),
+        (None, _) => t("from the original lab", "du labo d'origine").to_string(),
     };
     let state = match life.dying {
-        None => "vivante",
-        Some(d) if d.fate == Fate::Ruptured => "membrane rompue, se dissout",
-        Some(_) => "s'éteint de vieillesse",
+        None => t("alive", "vivante"),
+        Some(d) if d.fate == Fate::Ruptured => t(
+            "membrane ruptured, dissolving",
+            "membrane rompue, se dissout",
+        ),
+        Some(_) => t("dying of old age", "s'éteint de vieillesse"),
     };
-    format!(
-        "Génération {}, {origin}\nÂge {} · membrane {} % · {} mutation{}\n{state}",
+    let (generation, age, membrane, mutations) = (
         life.generation,
         duration(f64::from(life.age)),
         (life.health() * 100.0).round(),
         life.mutations,
-        if life.mutations > 1 { "s" } else { "" },
-    )
+    );
+    let plural = if mutations > 1 { "s" } else { "" };
+    if french {
+        format!(
+            "Génération {generation}, {origin}\nÂge {age} · membrane {membrane} % · {mutations} mutation{plural}\n{state}"
+        )
+    } else {
+        format!(
+            "Generation {generation}, {origin}\nAge {age} · membrane {membrane} % · {mutations} mutation{plural}\n{state}"
+        )
+    }
 }
 
 fn refresh_texts(lab: Res<Lab>, mut texts: Query<(&Live, &mut Text)>) {
     let selected = lab.selected.and_then(|id| lab.world.get(id));
     for (live, mut text) in &mut texts {
         let wanted = match *live {
-            Live::Pause => if lab.paused { "Lecture" } else { "Pause" }.to_string(),
+            Live::Pause => if lab.paused {
+                t("Play", "Lecture")
+            } else {
+                "Pause"
+            }
+            .to_string(),
             Live::Speed => {
                 let speed = SPEEDS[lab.speed];
                 if speed < 1.0 {
@@ -486,8 +529,10 @@ fn refresh_texts(lab: Res<Lab>, mut texts: Query<(&Live, &mut Text)>) {
                 }
             }
             Live::Stats => stats(&lab),
-            Live::Knob(knob) => knob.format(knob.get(&lab.params)).replace('.', ","),
-            Live::Title => selected.map_or(String::new(), |l| format!("Forme n° {}", l.id)),
+            Live::Knob(knob) => comma(knob.format(knob.get(&lab.params))),
+            Live::Title => selected.map_or(String::new(), |l| {
+                format!("{} {}", t("Form no.", "Forme n°"), l.id)
+            }),
             Live::Info => selected.map_or(String::new(), info),
             Live::GeneValue(gene) => {
                 selected.map_or(String::new(), |l| l.dna.raw(gene).to_string())

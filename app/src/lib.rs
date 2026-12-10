@@ -9,6 +9,7 @@
 #![allow(clippy::type_complexity)]
 
 mod lab;
+pub mod lang;
 mod ui;
 mod view;
 

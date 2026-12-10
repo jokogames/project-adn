@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADN · le labo</title>
+<title>ADN · the lab · le labo</title>
 <link rel="icon" href="play/icon-192.png">
-<meta name="description" content="Un labo où des formes de vie à l'ADN inventé dérivent, fusionnent et mutent sous des rayons. On ne les dirige pas : on règle le labo et la vitesse du temps.">
+<meta name="description" content="ADN: a lab where life forms with an invented DNA drift, merge and mutate under rays. / Un labo où des formes de vie à l'ADN inventé dérivent, fusionnent et mutent sous des rayons.">
+<script src="/shared/joko.js"></script>
 <style>
   :root {
     --bg: #04090c;
@@ -85,37 +86,45 @@
   .joko { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; color: var(--text); text-decoration: none; }
   .joko-name { font-size: 1.6rem; font-weight: 800; letter-spacing: .08em; }
   .joko-sub { font-size: .75rem; letter-spacing: .3em; color: var(--muted); margin-top: .2rem; }
+  .lang-switch { position: absolute; top: 1rem; right: 1rem; }
 </style>
 </head>
 <body>
+<button type="button" class="lang-switch" data-joko-lang>EN</button>
 <main>
   <div class="brand">
     <div class="logo" aria-hidden="true"></div>
     <h1>ADN</h1>
   </div>
-  <p class="tagline">Un labo, entre l'outil et le jeu, où des formes de vie à l'ADN inventé dérivent, se touchent, fusionnent et mutent sous des rayons. On ne les dirige jamais : on règle le labo et la vitesse du temps.</p>
+  <p class="tagline">
+    <span lang="en">A lab, between a tool and a game, where life forms with an invented DNA drift, touch, merge and mutate under rays. You never steer them: you set up the lab and the speed of time.</span>
+    <span lang="fr">Un labo, entre l'outil et le jeu, où des formes de vie à l'ADN inventé dérivent, se touchent, fusionnent et mutent sous des rayons. On ne les dirige jamais : on règle le labo et la vitesse du temps.</span>
+  </p>
 
   <section class="card play">
     <a class="btn" href="play/">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
-      Ouvrir le labo dans le navigateur
+      <span lang="en">Play in browser</span><span lang="fr">Ouvrir le labo dans le navigateur</span>
     </a>
-    <div class="meta">Version <strong>__VERSION__</strong> · publiée le __DATE__</div>
+    <div class="meta">Version <strong data-joko-version>__VERSION__</strong> · <span data-joko-date>__DATE__</span></div>
   </section>
 
   <section class="card">
-    <h2>Télécharger</h2>
-    <div class="downloads">
-      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-windows.exe">Windows<small>10 ou 11, 64 bits</small></a>
-      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-linux.tar.gz">Linux<small>x86_64</small></a>
-      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-macos.tar.gz">macOS<small>Apple Silicon</small></a>
-      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest/download/adn-android.apk">Android<small>APK, 8.0 ou plus</small></a>
+    <h2><span lang="en">Download</span><span lang="fr">Télécharger</span></h2>
+    <div data-joko-downloads data-repo="project-adn" data-app="adn">
+      <a class="dl" href="https://github.com/jokogames/project-adn/releases/latest">GitHub</a>
     </div>
   </section>
 
   <section class="card">
-    <h2>Dans le labo</h2>
-    <ul>
+    <h2><span lang="en">In the lab</span><span lang="fr">Dans le labo</span></h2>
+    <ul lang="en">
+      <li>A hundred life forms in a square of water. Each has a DNA of 64 bases (A, C, G, T), read as 16 genes: size, lobes, membrane, hue, drift, lifespan…</li>
+      <li>Two forms that touch give birth to a new one: their DNA is copied, with a few errors, then crossed and mixed.</li>
+      <li>Rays cross the lab at random: they wear membranes down, sometimes until they rupture, and sometimes change a base.</li>
+      <li>The Settings panel changes the lab at any time; speed goes from ×¼ to ×64. Click a form to see its DNA.</li>
+    </ul>
+    <ul lang="fr">
       <li>Cent formes de vie dans un carré d'eau. Chacune a un ADN de 64 bases (A, C, G, T), lu en 16 gènes : taille, lobes, membrane, teinte, dérive, longévité…</li>
       <li>Deux formes qui se touchent font naître une nouvelle : leurs ADN sont copiés, avec quelques erreurs, puis croisés et mêlés.</li>
       <li>Des rayons traversent le labo au hasard : ils usent les membranes, parfois jusqu'à la rupture, et changent parfois une base.</li>
@@ -128,7 +137,7 @@
       <span class="joko-name">JOKO</span>
       <span class="joko-sub">games</span>
     </a>
-    <a href="https://github.com/jokogames/project-adn">Code source sur GitHub</a>
+    <a href="https://github.com/jokogames/project-adn"><span lang="en">Source code on GitHub</span><span lang="fr">Code source sur GitHub</span></a>
   </footer>
 </main>
 </body>

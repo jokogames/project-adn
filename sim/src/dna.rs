@@ -115,6 +115,28 @@ impl Gene {
             Gene::Spin => "Rotation",
         }
     }
+
+    /// The gene's name in English.
+    pub fn label_en(self) -> &'static str {
+        match self {
+            Gene::Size => "Size",
+            Gene::Lobes => "Lobes",
+            Gene::LobeDepth => "Relief",
+            Gene::Irregularity => "Irregularity",
+            Gene::Membrane => "Membrane",
+            Gene::Repair => "Repair",
+            Gene::Hue => "Hue",
+            Gene::Vividness => "Vividness",
+            Gene::Drift => "Drift",
+            Gene::Wander => "Wander",
+            Gene::Pulse => "Pulse",
+            Gene::Nucleus => "Nucleus",
+            Gene::Fertility => "Fertility",
+            Gene::Stability => "Stability",
+            Gene::Lifespan => "Lifespan",
+            Gene::Spin => "Spin",
+        }
+    }
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]

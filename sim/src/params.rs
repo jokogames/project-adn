@@ -98,6 +98,23 @@ impl Knob {
         }
     }
 
+    /// The setting's name in English.
+    pub fn label_en(self) -> &'static str {
+        match self {
+            Knob::InitialPopulation => "Starting population",
+            Knob::MaxPopulation => "Max population",
+            Knob::CopyError => "Copy errors",
+            Knob::FusionRest => "Rest between fusions",
+            Knob::Drift => "Drift speed",
+            Knob::Lifespan => "Lifespan",
+            Knob::RayRate => "Rays per second",
+            Knob::RayWidth => "Ray width",
+            Knob::RayStrength => "Ray strength",
+            Knob::RayMutagen => "Mutagenic power",
+            Knob::RayDuration => "Ray duration",
+        }
+    }
+
     /// Lowest value, highest value, and how much one press changes it.
     pub fn range(self) -> (f32, f32, f32) {
         match self {

@@ -51,6 +51,14 @@ bevy = { version = "0.19.1", default-features = false, features = [
     "webgl2",
 ] }
 
+# The system's language (src/lang.rs).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+sys-locale = "0.3"
+
+# The installed lab's updates (src/update.rs), pinned to the CI's vpk.
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
+velopack = "=1.3.39-g8d2844f"
+
 [target.'cfg(all(not(target_arch = "wasm32"), target_os = "linux"))'.dependencies]
 bevy = { version = "0.19.1", default-features = false, features = ["x11", "wayland"] }
 
@@ -63,3 +71,5 @@ bevy = { version = "0.19.1", default-features = false, features = ["web"] }
 wasm-bindgen = "=0.2.130"
 # The seed of a new lab: the clock and the browser's random numbers.
 js-sys = "0.3"
+# The site's language choice (its `locale` cookie) and the browser's language (src/lang.rs).
+web-sys = { version = "0.3", features = ["Window", "Navigator", "Document", "HtmlDocument"] }
